@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Experience Letter Generator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter (UI), Merriweather (Serif Letter), Playfair Display, Great Vibes (Signature) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --brand-color: #1e3a8a;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        /* Custom Scrollbar for Editor Panel */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* A4 Paper Dimensions & Styling */
+        .a4-paper {
+            width: 210mm;
+            min-height: 297mm;
+            background: #ffffff;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            position: relative;
+            box-sizing: border-box;
+            padding: 20mm 22mm;
+            margin: 0 auto;
+            transition: all 0.2s ease;
+            overflow: hidden;
+        }
+
+        /* Typography Modes for Letter */
+        .letter-font-serif {
+            font-family: 'Merriweather', Georgia, serif;
+        }
+        .letter-font-sans {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        .signature-script {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        /* Dynamic Brand Color Bindings */
+        .brand-text {
+            color: var(--brand-color);
+        }
+        .brand-border {
+            border-color: var(--brand-color);
+        }
+        .brand-bg-light {
+            background-color: color-mix(in srgb, var(--brand-color) 8%, transparent);
+        }
+
+        /* Responsive A4 Scaling on smaller viewports */
+        @media screen and (max-width: 1280px) {
+            .preview-wrapper {
+                overflow-x: auto;
+            }
+        }
+
+        /* Print Media Query - Clean A4 Export */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #preview-container {
+                width: 100% !important;
+                height: auto !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+            .a4-paper {
+                width: 210mm !important;
+                min-height: 297mm !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 18mm 20mm !important;
+                page-break-after: avoid;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+    <!-- Top Navigation Bar -->
+    <header class="no-print bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 z-20 shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-blue-900 text-white flex items-center justify-center shadow-sm">
+                <i data-lucide="file-badge" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">HR Experience Letter Studio</h1>
+                <p class="text-xs text-slate-500 hidden sm:block">Dynamic Official Relieving & Experience Certificate Generator</p>
+            </div>
+        </div>
+
+        <!-- Global Action Toolbar -->
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="fillSampleData()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer" title="Populate with sample employee data">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-600"></i>
+                <span>Sample Data</span>
+            </button>
+
+            <button type="button" onclick="copyLetterText()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition cursor-pointer" title="Copy formatted plain text">
+                <i data-lucide="copy" class="w-3.5 h-3.5 text-slate-600"></i>
+                <span class="hidden md:inline">Copy Text</span>
+            </button>
+
+            <button type="button" onclick="confirmResetModal(true)" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition cursor-pointer" title="Clear all fields">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span class="hidden md:inline">Reset</span>
+            </button>
+
+            <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-900 hover:bg-blue-800 rounded-lg shadow-sm transition cursor-pointer">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span>Print / Save PDF</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile View Switcher Tabs -->
+    <div class="no-print lg:hidden flex border-b border-slate-200 bg-white shrink-0">
+        <button id="tab-editor" onclick="switchMobileTab('editor')" class="flex-1 py-2.5 text-xs font-semibold text-blue-900 border-b-2 border-blue-900 flex items-center justify-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Edit Details
+        </button>
+        <button id="tab-preview" onclick="switchMobileTab('preview')" class="flex-1 py-2.5 text-xs font-medium text-slate-500 flex items-center justify-center gap-1.5">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i> Live A4 Preview
+        </button>
+    </div>
+
+    <!-- Main Split-Screen Workspace -->
+    <main class="flex-1 flex overflow-hidden">
+
+        <!-- LEFT PANEL: HR Input Controls -->
+        <aside id="editor-panel" class="no-print w-full lg:w-[440px] xl:w-[480px] bg-white border-r border-slate-200 overflow-y-auto custom-scrollbar p-4 sm:p-6 space-y-6 shrink-0">
+
+            <!-- Section 1: Company Profile & Letterhead -->
+            <section class="bg-slate-50/70 border border-slate-200/80 rounded-xl p-4 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                        <i data-lucide="building-2" class="w-4 h-4 text-blue-800"></i>
+                        1. Company Letterhead
+                    </h2>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="saveCompanyProfile()" class="text-[11px] font-medium px-2.5 py-1 rounded-md bg-blue-50 text-blue-800 hover:bg-blue-100 transition cursor-pointer" title="Save company letterhead to browser storage">
+                            Save Profile
+                        </button>
+                        <button type="button" onclick="loadCompanyProfile(true)" class="text-[11px] font-medium px-2.5 py-1 rounded-md bg-slate-200/70 text-slate-700 hover:bg-slate-200 transition cursor-pointer" title="Load saved company letterhead">
+                            Load
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Company Name *</label>
+                        <input type="text" id="companyName" placeholder="e.g., Acme Global Technologies Pvt. Ltd." class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" oninput="updatePreview()">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Tagline / Registration Info</label>
+                        <input type="text" id="companyTagline" placeholder="e.g., Innovating Enterprise Cloud Solutions | CIN: U72900MH2018PTC" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" oninput="updatePreview()">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Registered Office Address</label>
+                        <input type="text" id="companyAddress" placeholder="e.g., Tower B, 8th Floor, Cyber City, Bengaluru - 560100" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" oninput="updatePreview()">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Contact Email / Website / Phone</label>
+                        <input type="text" id="companyContact" placeholder="e.g., hr@acmeglobal.com | www.acmeglobal.com | +91 80 4123 4567" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" oninput="updatePreview()">
+                    </div>
+
+                    <!-- Logo Upload -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Company Logo</label>
+                        <div class="flex items-center gap-2">
+                            <label class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-dashed border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                                <i data-lucide="upload" class="w-3.5 h-3.5 text-slate-500"></i>
+                                <span id="logoFileName" class="truncate max-w-[110px]">Upload Logo</span>
+                                <input type="file" id="logoUpload" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'logo')">
+                            </label>
+                            <button type="button" id="removeLogoBtn" onclick="removeImage('logo')" class="hidden p-2 text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition cursor-pointer" title="Remove Logo">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Brand Color Picker -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Brand Accent Color</label>
+                        <div class="flex items-center gap-2">
+                            <input type="color" id="brandColor" value="#1e3a8a" class="w-9 h-9 p-0.5 bg-white border border-slate-300 rounded-lg cursor-pointer" oninput="updateBrandColor(this.value)">
+                            <div class="flex gap-1.5">
+                                <button type="button" onclick="updateBrandColor('#1e3a8a')" class="w-6 h-6 rounded-full bg-[#1e3a8a] border border-white shadow-sm cursor-pointer" title="Royal Navy"></button>
+                                <button type="button" onclick="updateBrandColor('#0f766e')" class="w-6 h-6 rounded-full bg-[#0f766e] border border-white shadow-sm cursor-pointer" title="Corporate Teal"></button>
+                                <button type="button" onclick="updateBrandColor('#334155')" class="w-6 h-6 rounded-full bg-[#334155] border border-white shadow-sm cursor-pointer" title="Executive Slate"></button>
+                                <button type="button" onclick="updateBrandColor('#7c2d12')" class="w-6 h-6 rounded-full bg-[#7c2d12] border border-white shadow-sm cursor-pointer" title="Classic Burgundy"></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Document Metadata & Styling -->
+            <section class="bg-slate-50/70 border border-slate-200/80 rounded-xl p-4 space-y-4">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                    <i data-lucide="file-text" class="w-4 h-4 text-blue-800"></i>
+                    2. Letter Reference & Formatting
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Reference Number</label>
+                        <input type="text" id="refNumber" placeholder="HR/EXP/2026/001" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" oninput="updatePreview()">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Date of Issue</label>
+                        <input type="date" id="issueDate" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" oninput="updatePreview()">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Letterhead Typography</label>
+                        <select id="fontStyle" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" onchange="updatePreview()">
+                            <option value="serif">Formal Serif (Merriweather)</option>
+                            <option value="sans">Modern Sans-Serif (Inter)</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-end pb-1.5">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="toggleWatermark" checked class="w-4 h-4 rounded text-blue-900 focus:ring-blue-800" onchange="updatePreview()">
+                            <span class="text-xs font-medium text-slate-700">Subtle Background Watermark</span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Employee Details & Tenure -->
+            <section class="bg-slate-50/70 border border-slate-200/80 rounded-xl p-4 space-y-4">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                    <i data-lucide="user-check" class="w-4 h-4 text-blue-800"></i>
+                    3. Employee Details & Tenure
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-6 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Salutation</label>
+                        <select id="empTitle" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" onchange="updatePreview()">
+                            <option value="Mr.">Mr.</option>
+                            <option value="Ms.">Ms.</option>
+                            <option value="Mrs.">Mrs.</option>
+                            <option value="Mx.">Mx.</option>
+                            <option value="Dr.">Dr.</option>
+                        </select>
+                    </div>
+
+                    <div class="sm:col-span-4">
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Employee Full Name *</label>
+                        <input type="text" id="empName" placeholder="e.g., Aarav Sharma" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" oninput="updatePreview()">
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Employee ID</label>
+                        <input type="text" id="empId" placeholder="e.g., EMP-1048" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" oninput="updatePreview()">
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Employment Type</label>
+                        <select id="empType" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" onchange="updatePreview()">
+                            <option value="Full-Time">Full-Time</option>
+                            <option value="Part-Time">Part-Time</option>
+                            <option value="Contract">Contract</option>
+                            <option value="Internship">Internship</option>
+                        </select>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Designation / Role *</label>
+                        <input type="text" id="empRole" placeholder="e.g., Senior Product Designer" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" oninput="updatePreview()">
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Department</label>
+                        <input type="text" id="empDept" placeholder="e.g., Product & Design" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" oninput="updatePreview()">
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Date of Joining *</label>
+                        <input type="date" id="joinDate" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" oninput="updatePreview()">
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Last Working Day *</label>
+                        <input type="date" id="lastDate" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" oninput="updatePreview()">
+                    </div>
+
+                    <!-- Auto-Calculated Tenure Banner -->
+                    <div class="sm:col-span-6 bg-white border border-slate-200 rounded-lg px-3 py-2 flex items-center justify-between">
+                        <span class="text-xs text-slate-500 font-medium">Calculated Tenure:</span>
+                        <span id="tenureBadge" class="text-xs font-bold text-blue-900 bg-blue-50 px-2.5 py-0.5 rounded-full">Select valid dates</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 4: Performance & Conduct Remarks -->
+            <section class="bg-slate-50/70 border border-slate-200/80 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                        <i data-lucide="award" class="w-4 h-4 text-blue-800"></i>
+                        4. Performance & Conduct
+                    </h2>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1.5">Select HR Remark Preset</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="applyPreset('standard')" class="preset-btn text-left px-3 py-2 text-xs font-medium bg-white border border-slate-300 hover:border-blue-800 hover:bg-blue-50/50 rounded-lg transition cursor-pointer">
+                            Standard Professional
+                        </button>
+                        <button type="button" onclick="applyPreset('outstanding')" class="preset-btn text-left px-3 py-2 text-xs font-medium bg-white border border-slate-300 hover:border-blue-800 hover:bg-blue-50/50 rounded-lg transition cursor-pointer">
+                            Outstanding Performer
+                        </button>
+                        <button type="button" onclick="applyPreset('leadership')" class="preset-btn text-left px-3 py-2 text-xs font-medium bg-white border border-slate-300 hover:border-blue-800 hover:bg-blue-50/50 rounded-lg transition cursor-pointer">
+                            Leadership & Initiative
+                        </button>
+                        <button type="button" onclick="applyPreset('internship')" class="preset-btn text-left px-3 py-2 text-xs font-medium bg-white border border-slate-300 hover:border-blue-800 hover:bg-blue-50/50 rounded-lg transition cursor-pointer">
+                            Internship Completion
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Custom Responsibilities & Conduct Paragraph</label>
+                    <textarea id="remarksText" rows="4" class="w-full px-3 py-2 text-xs leading-relaxed bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" oninput="updatePreview()"></textarea>
+                    <p class="text-[11px] text-slate-400 mt-1">Tip: Use <code class="bg-slate-200/70 px-1 rounded text-slate-600">{FirstName}</code> to auto-insert the employee's first name.</p>
+                </div>
+            </section>
+
+            <!-- Section 5: Authorized Signatory & Official Seal -->
+            <section class="bg-slate-50/70 border border-slate-200/80 rounded-xl p-4 space-y-4">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                    <i data-lucide="pen-tool" class="w-4 h-4 text-blue-800"></i>
+                    5. Signatory & Official Seal
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Signatory Name *</label>
+                        <input type="text" id="sigName" placeholder="e.g., Priya Nair" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" oninput="updatePreview()">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Signatory Designation *</label>
+                        <input type="text" id="sigRole" placeholder="e.g., Head of Human Resources" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 outline-none transition" oninput="updatePreview()">
+                    </div>
+
+                    <!-- Signature Image Upload -->
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Digital Signature (Image Upload or Auto-Script)</label>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="flex-1 min-w-[160px] flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-dashed border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                                <i data-lucide="image-plus" class="w-3.5 h-3.5 text-slate-500"></i>
+                                <span id="sigFileName" class="truncate max-w-[140px]">Upload Signature PNG</span>
+                                <input type="file" id="sigUpload" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'sig')">
+                            </label>
+                            <button type="button" id="removeSigBtn" onclick="removeImage('sig')" class="hidden p-2 text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition cursor-pointer" title="Remove Uploaded Signature">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <label class="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200 rounded-lg cursor-pointer select-none">
+                                <input type="checkbox" id="toggleScriptSig" checked class="w-3.5 h-3.5 rounded text-blue-900" onchange="updatePreview()">
+                                <span class="text-xs text-slate-700">Cursive E-Sign</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Official Round Stamp Toggle -->
+                    <div class="sm:col-span-2 pt-1 flex items-center justify-between border-t border-slate-200/80">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="toggleStamp" checked class="w-4 h-4 rounded text-blue-900 focus:ring-blue-800" onchange="updatePreview()">
+                            <span class="text-xs font-semibold text-slate-700">Include Official Company Stamp / Seal</span>
+                        </label>
+                        <span class="text-[11px] text-slate-400">Auto-generated SVG</span>
+                    </div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- RIGHT PANEL: Live A4 Document Preview -->
+        <section id="preview-container" class="hidden lg:flex flex-1 bg-slate-200/80 overflow-y-auto custom-scrollbar p-4 sm:p-8 flex-col items-center">
+
+            <!-- Preview Info Bar -->
+            <div class="no-print w-full max-w-[210mm] mb-3 flex items-center justify-between text-xs text-slate-600">
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="font-medium">Live A4 Document Preview (210mm × 297mm)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span>Zoom:</span>
+                    <select id="previewZoom" onchange="setPreviewZoom(this.value)" class="bg-white border border-slate-300 rounded px-2 py-0.5 text-xs outline-none cursor-pointer">
+                        <option value="0.75">75%</option>
+                        <option value="0.85">85%</option>
+                        <option value="1" selected>100%</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- A4 Sheet Wrapper -->
+            <div id="a4-zoom-wrapper" class="origin-top transition-transform duration-200 pb-10">
+                <article id="a4-sheet" class="a4-paper letter-font-serif text-slate-800 flex flex-col justify-between">
+
+                    <!-- Subtle Center Watermark -->
+                    <div id="preview-watermark" class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.035] select-none overflow-hidden">
+                        <div id="watermark-text" class="text-6xl font-bold uppercase tracking-widest -rotate-30 text-center px-8 brand-text">
+                            ACME GLOBAL
+                        </div>
+                    </div>
+
+                    <!-- Top & Body Content -->
+                    <div class="relative z-10">
+                        <!-- Letterhead Header -->
+                        <header class="border-b-2 brand-border pb-5 mb-7 flex items-start justify-between gap-4">
+                            <div class="flex items-center gap-4">
+                                <img id="preview-logo" src="" alt="Company Logo" class="hidden h-14 w-auto max-w-[140px] object-contain">
+                                <div>
+                                    <h1 id="preview-company-name" class="text-xl font-bold tracking-tight brand-text uppercase">
+                                        ACME GLOBAL TECHNOLOGIES PVT. LTD.
+                                    </h1>
+                                    <p id="preview-company-tagline" class="text-xs text-slate-500 mt-0.5">
+                                        Innovating Enterprise Cloud Solutions
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="text-right text-[11px] text-slate-500 leading-relaxed max-w-[220px]">
+                                <p id="preview-company-address">Tower B, 8th Floor, Cyber City, Bengaluru - 560100</p>
+                                <p id="preview-company-contact" class="mt-0.5 font-medium text-slate-600">hr@acmeglobal.com | +91 80 4123 4567</p>
+                            </div>
+                        </header>
+
+                        <!-- Reference Number & Date Row -->
+                        <div class="flex items-center justify-between text-xs text-slate-700 mb-8">
+                            <div>
+                                <span class="font-semibold text-slate-900">Ref No:</span>
+                                <span id="preview-ref">HR/EXP/2026/001</span>
+                            </div>
+                            <div>
+                                <span class="font-semibold text-slate-900">Date:</span>
+                                <span id="preview-issue-date">December 9, 2026</span>
+                            </div>
+                        </div>
+
+                        <!-- Document Title -->
+                        <div class="text-center mb-8">
+                            <h2 class="inline-block text-base font-bold uppercase tracking-[0.18em] text-slate-900 border-b border-slate-400 pb-1">
+                                To Whomsoever It May Concern
+                            </h2>
+                            <p class="text-xs font-semibold uppercase tracking-widest brand-text mt-2">
+                                Experience &amp; Relieving Certificate
+                            </p>
+                        </div>
+
+                        <!-- Main Letter Body Paragraphs -->
+                        <div class="space-y-4 text-[13.5px] leading-[1.8] text-slate-800 text-justify">
+                            <p id="preview-para-1">
+                                This is to certify that <strong>Mr. Aarav Sharma</strong> (Employee ID: <strong>EMP-1048</strong>) was employed with <strong>Acme Global Technologies Pvt. Ltd.</strong> on a <strong>Full-Time</strong> basis from <strong>August 1, 2024</strong> to <strong>December 9, 2026</strong> (a total tenure of <strong>2 years, 4 months</strong>).
+                            </p>
+
+                            <p id="preview-para-2">
+                                At the time of leaving the organization, he held the position of <strong>Senior Product Designer</strong> in the <strong>Product &amp; Design</strong> department.
+                            </p>
+
+                            <p id="preview-para-3">
+                                During his tenure with us, Aarav demonstrated strong professional competence, integrity, and dedication toward assigned responsibilities. His conduct and performance throughout the period of employment were found to be commendable.
+                            </p>
+
+                            <p id="preview-para-4">
+                                He has been relieved from his duties effective close of business hours on <strong>December 9, 2026</strong>, and has completed all necessary handover formalities with no pending dues.
+                            </p>
+
+                            <p>
+                                We thank <span id="preview-firstname-closing">Aarav</span> for his valuable contributions to the organization and wish him every success in all future endeavors.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Signatory & Official Seal Footer -->
+                    <footer class="relative z-10 mt-12 pt-4">
+                        <p class="text-[13.5px] text-slate-800 mb-6">
+                            For <strong id="preview-footer-company">Acme Global Technologies Pvt. Ltd.</strong>,
+                        </p>
+
+                        <div class="flex items-end justify-between gap-6">
+                            <!-- Authorized Signatory Block -->
+                            <div class="min-w-[210px]">
+                                <!-- Signature Visual Area -->
+                                <div class="h-14 flex items-end mb-1">
+                                    <img id="preview-sig-img" src="" alt="Authorized Signature" class="hidden max-h-14 w-auto object-contain">
+                                    <div id="preview-sig-script" class="signature-script text-3xl text-slate-800 select-none pr-4">
+                                        Priya Nair
+                                    </div>
+                                </div>
+                                <div class="border-t border-slate-400 pt-1.5">
+                                    <p id="preview-sig-name" class="text-sm font-bold text-slate-900">Priya Nair</p>
+                                    <p id="preview-sig-role" class="text-xs text-slate-600">Head of Human Resources</p>
+                                </div>
+                            </div>
+
+                            <!-- Official Circular SVG Company Stamp -->
+                            <div id="preview-stamp-container" class="flex items-center justify-center select-none">
+                                <svg id="official-stamp-svg" width="118" height="118" viewBox="0 0 140 140" class="opacity-85 -rotate-12">
+                                    <defs>
+                                        <!-- Top Arc Path for Company Name -->
+                                        <path id="stampTopArc" d="M 22,70 A 48,48 0 1,1 118,70" />
+                                        <!-- Bottom Arc Path for Official Seal Text -->
+                                        <path id="stampBottomArc" d="M 118,70 A 48,48 0 1,1 22,70" />
+                                    </defs>
+                                    <!-- Outer Double Ring -->
+                                    <circle cx="70" cy="70" r="64" fill="none" stroke="var(--brand-color)" stroke-width="2.5" />
+                                    <circle cx="70" cy="70" r="59" fill="none" stroke="var(--brand-color)" stroke-width="1" stroke-dasharray="3 2" />
+                                    <!-- Inner Ring -->
+                                    <circle cx="70" cy="70" r="36" fill="none" stroke="var(--brand-color)" stroke-width="1.5" />
+
+                                    <!-- Curved Company Name -->
+                                    <text fill="var(--brand-color)" font-size="8.5" font-weight="700" letter-spacing="1.2">
+                                        <textPath id="stamp-company-arc" href="#stampTopArc" startOffset="50%" text-anchor="middle">
+                                            ACME GLOBAL TECH
+                                        </textPath>
+                                    </text>
+
+                                    <!-- Curved Bottom Label -->
+                                    <text fill="var(--brand-color)" font-size="7.5" font-weight="700" letter-spacing="1.8">
+                                        <textPath href="#stampBottomArc" startOffset="50%" text-anchor="middle">
+                                            • HUMAN RESOURCES •
+                                        </textPath>
+                                    </text>
+
+                                    <!-- Center Verified Emblem -->
+                                    <text x="70" y="67" text-anchor="middle" fill="var(--brand-color)" font-size="8" font-weight="800" letter-spacing="1">
+                                        OFFICIAL
+                                    </text>
+                                    <text x="70" y="78" text-anchor="middle" fill="var(--brand-color)" font-size="7" font-weight="700" letter-spacing="1.2">
+                                        SEAL
+                                    </text>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Document Authenticity Line -->
+                        <div class="mt-8 pt-3 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-400">
+                            <span>System Generated Official Document</span>
+                            <span id="preview-footer-ref">Ref: HR/EXP/2026/001</span>
+                        </div>
+                    </footer>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toast-message">Action completed successfully</span>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal (Replaces window.confirm) -->
+    <div id="reset-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-slate-900">Reset All Fields?</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">This will clear all entered employee and letter details.</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="confirmResetModal(false)" class="px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">
+                    Cancel
+                </button>
+                <button type="button" onclick="resetAllFields()" class="px-3.5 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition cursor-pointer">
+                    Yes, Clear Form
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // State for uploaded base64 images (Session-only in memory)
+        const state = {
+            logoDataUrl: '',
+            sigDataUrl: ''
+        };
+
+        // HR Remark Presets
+        const REMARK_PRESETS = {
+            standard: "During {PronounObj} tenure with us, {FirstName} demonstrated strong professional competence, integrity, and dedication toward assigned responsibilities. {PronounPosCap} conduct and performance throughout the period of employment were found to be commendable.",
+            outstanding: "During {PronounObj} tenure with us, {FirstName} consistently exceeded performance expectations and played a pivotal role in delivering key business initiatives. {PronounSubCap} exhibited exceptional problem-solving skills, reliability, and a collaborative spirit that enriched the entire team.",
+            leadership: "Throughout {PronounObj} association with the company, {FirstName} showcased exemplary leadership, strategic foresight, and ownership. {PronounSubCap} effectively mentored team members, streamlined critical workflows, and maintained the highest standards of professional ethics.",
+            internship: "During the course of this internship, {FirstName} displayed keen enthusiasm to learn, adaptability, and strong analytical skills. {PronounSubCap} successfully contributed to live project deliverables and maintained exemplary professional conduct."
+        };
+
+        // Initialize Default Dates & Load Saved Company Profile if available
+        window.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('issueDate').value = today;
+
+            // Check if company profile is saved in localStorage
+            const savedProfile = localStorage.getItem('hr_exp_company_profile');
+            if (savedProfile) {
+                loadCompanyProfile(false);
+                // Populate sample employee with saved company details
+                fillEmployeeSampleOnly();
+            } else {
+                fillSampleData();
+            }
+        });
+
+        // Show Toast Message
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2800);
+        }
+
+        // Toggle Mobile View Tabs
+        function switchMobileTab(tab) {
+            const editor = document.getElementById('editor-panel');
+            const preview = document.getElementById('preview-container');
+            const tabEditor = document.getElementById('tab-editor');
+            const tabPreview = document.getElementById('tab-preview');
+
+            if (tab === 'editor') {
+                editor.classList.remove('hidden');
+                preview.classList.add('hidden');
+                preview.classList.remove('flex');
+                tabEditor.className = 'flex-1 py-2.5 text-xs font-semibold text-blue-900 border-b-2 border-blue-900 flex items-center justify-center gap-1.5';
+                tabPreview.className = 'flex-1 py-2.5 text-xs font-medium text-slate-500 flex items-center justify-center gap-1.5';
+            } else {
+                editor.classList.add('hidden');
+                preview.classList.remove('hidden');
+                preview.classList.add('flex');
+                tabPreview.className = 'flex-1 py-2.5 text-xs font-semibold text-blue-900 border-b-2 border-blue-900 flex items-center justify-center gap-1.5';
+                tabEditor.className = 'flex-1 py-2.5 text-xs font-medium text-slate-500 flex items-center justify-center gap-1.5';
+            }
+        }
+
+        // Preview Zoom Control
+        function setPreviewZoom(scale) {
+            const wrapper = document.getElementById('a4-zoom-wrapper');
+            wrapper.style.transform = `scale(${scale})`;
+        }
+
+        // Update Brand Color CSS Variable
+        function updateBrandColor(hexColor) {
+            document.getElementById('brandColor').value = hexColor;
+            document.documentElement.style.setProperty('--brand-color', hexColor);
+        }
+
+        // Handle Logo & Signature File Uploads
+        function handleImageUpload(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (type === 'logo') {
+                    state.logoDataUrl = e.target.result;
+                    document.getElementById('logoFileName').textContent = file.name;
+                    document.getElementById('removeLogoBtn').classList.remove('hidden');
+                } else if (type === 'sig') {
+                    state.sigDataUrl = e.target.result;
+                    document.getElementById('sigFileName').textContent = file.name;
+                    document.getElementById('removeSigBtn').classList.remove('hidden');
+                    document.getElementById('toggleScriptSig').checked = false;
+                }
+                updatePreview();
+                showToast(`${type === 'logo' ? 'Company logo' : 'Signature'} uploaded`);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Remove Uploaded Image
+        function removeImage(type) {
+            if (type === 'logo') {
+                state.logoDataUrl = '';
+                document.getElementById('logoUpload').value = '';
+                document.getElementById('logoFileName').textContent = 'Upload Logo';
+                document.getElementById('removeLogoBtn').classList.add('hidden');
+            } else if (type === 'sig') {
+                state.sigDataUrl = '';
+                document.getElementById('sigUpload').value = '';
+                document.getElementById('sigFileName').textContent = 'Upload Signature PNG';
+                document.getElementById('removeSigBtn').classList.add('hidden');
+                document.getElementById('toggleScriptSig').checked = true;
+            }
+            updatePreview();
+        }
+
+        // Helper: Determine Pronouns based on Salutation
+        function getPronouns(title) {
+            if (title === 'Mr.') {
+                return { sub: 'he', subCap: 'He', obj: 'his', objCap: 'His', posCap: 'His', him: 'him' };
+            } else if (title === 'Ms.' || title === 'Mrs.') {
+                return { sub: 'she', subCap: 'She', obj: 'her', objCap: 'Her', posCap: 'Her', him: 'her' };
+            } else {
+                return { sub: 'they', subCap: 'They', obj: 'their', objCap: 'Their', posCap: 'Their', him: 'them' };
+            }
+        }
+
+        // Apply Remark Preset
+        function applyPreset(presetKey) {
+            const title = document.getElementById('empTitle').value;
+            const p = getPronouns(title);
+            let template = REMARK_PRESETS[presetKey] || REMARK_PRESETS.standard;
+
+            template = template
+                .replace(/{PronounSub}/g, p.sub)
+                .replace(/{PronounSubCap}/g, p.subCap)
+                .replace(/{PronounObj}/g, p.obj)
+                .replace(/{PronounPosCap}/g, p.posCap);
+
+            document.getElementById('remarksText').value = template;
+            updatePreview();
+        }
+
+        // Format Date nicely (e.g., December 9, 2026)
+        function formatReadableDate(dateStr) {
+            if (!dateStr) return '__________';
+            const [year, month, day] = dateStr.split('-').map(Number);
+            const date = new Date(year, month - 1, day);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        // Calculate Tenure Duration between Joining & Last Working Day
+        function calculateTenure(startStr, endStr) {
+            const badge = document.getElementById('tenureBadge');
+            if (!startStr || !endStr) {
+                badge.textContent = 'Select valid dates';
+                badge.className = 'text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full';
+                return '';
+            }
+
+            const start = new Date(startStr);
+            const end = new Date(endStr);
+
+            if (end < start) {
+                badge.textContent = 'End date before joining date';
+                badge.className = 'text-xs font-semibold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full';
+                return '';
+            }
+
+            let years = end.getFullYear() - start.getFullYear();
+            let months = end.getMonth() - start.getMonth();
+            let days = end.getDate() - start.getDate();
+
+            if (days < 0) {
+                months--;
+                const prevMonth = new Date(end.getFullYear(), end.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            const parts = [];
+            if (years > 0) parts.push(`${years} ${years === 1 ? 'year' : 'years'}`);
+            if (months > 0) parts.push(`${months} ${months === 1 ? 'month' : 'months'}`);
+            if (years === 0 && months === 0) {
+                parts.push(`${Math.max(1, days)} ${days === 1 ? 'day' : 'days'}`);
+            }
+
+            const result = parts.join(', ');
+            badge.textContent = result;
+            badge.className = 'text-xs font-bold text-blue-900 bg-blue-50 px-2.5 py-0.5 rounded-full';
+            return result;
+        }
+
+        // Escape HTML helper to prevent XSS in live preview
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Master Live Preview Synchronization Function
+        function updatePreview() {
+            // 1. Company Details
+            const companyName = document.getElementById('companyName').value.trim() || 'COMPANY NAME';
+            const companyTagline = document.getElementById('companyTagline').value.trim();
+            const companyAddress = document.getElementById('companyAddress').value.trim();
+            const companyContact = document.getElementById('companyContact').value.trim();
+
+            document.getElementById('preview-company-name').textContent = companyName;
+            document.getElementById('preview-footer-company').textContent = companyName;
+            document.getElementById('watermark-text').textContent = companyName;
+
+            const taglineEl = document.getElementById('preview-company-tagline');
+            taglineEl.textContent = companyTagline;
+            taglineEl.style.display = companyTagline ? 'block' : 'none';
+
+            document.getElementById('preview-company-address').textContent = companyAddress;
+            document.getElementById('preview-company-contact').textContent = companyContact;
+
+            // Update SVG Stamp Top Arc Text (truncate cleanly if very long)
+            const stampText = companyName.toUpperCase().slice(0, 26);
+            document.getElementById('stamp-company-arc').textContent = stampText;
+
+            // Logo Preview
+            const logoImg = document.getElementById('preview-logo');
+            if (state.logoDataUrl) {
+                logoImg.src = state.logoDataUrl;
+                logoImg.classList.remove('hidden');
+            } else {
+                logoImg.classList.add('hidden');
+            }
+
+            // 2. Metadata & Styling
+            const refNum = document.getElementById('refNumber').value.trim() || 'HR/EXP/2026/001';
+            const issueDate = formatReadableDate(document.getElementById('issueDate').value);
+            const fontStyle = document.getElementById('fontStyle').value;
+            const showWatermark = document.getElementById('toggleWatermark').checked;
+
+            document.getElementById('preview-ref').textContent = refNum;
+            document.getElementById('preview-footer-ref').textContent = `Ref: ${refNum}`;
+            document.getElementById('preview-issue-date').textContent = issueDate;
+
+            const sheet = document.getElementById('a4-sheet');
+            sheet.classList.toggle('letter-font-serif', fontStyle === 'serif');
+            sheet.classList.toggle('letter-font-sans', fontStyle === 'sans');
+
+            document.getElementById('preview-watermark').style.display = showWatermark ? 'flex' : 'none';
+
+            // 3. Employee Details & Tenure
+            const title = document.getElementById('empTitle').value;
+            const fullName = document.getElementById('empName').value.trim() || '[Employee Full Name]';
+            const firstName = fullName.startsWith('[') ? 'the employee' : fullName.split(' ')[0];
+            const empId = document.getElementById('empId').value.trim();
+            const empType = document.getElementById('empType').value;
+            const role = document.getElementById('empRole').value.trim() || '[Designation]';
+            const dept = document.getElementById('empDept').value.trim();
+            const joinDateRaw = document.getElementById('joinDate').value;
+            const lastDateRaw = document.getElementById('lastDate').value;
+
+            const joinDate = formatReadableDate(joinDateRaw);
+            const lastDate = formatReadableDate(lastDateRaw);
+            const tenure = calculateTenure(joinDateRaw, lastDateRaw);
+            const pronouns = getPronouns(title);
+
+            // Paragraph 1: Certification & Tenure
+            const idPart = empId ? ` (Employee ID: <strong>${escapeHtml(empId)}</strong>)` : '';
+            const tenurePart = tenure ? ` (a total tenure of <strong>${escapeHtml(tenure)}</strong>)` : '';
+            document.getElementById('preview-para-1').innerHTML =
+                `This is to certify that <strong>${escapeHtml(title)} ${escapeHtml(fullName)}</strong>${idPart} was employed with <strong>${escapeHtml(companyName)}</strong> on a <strong>${escapeHtml(empType)}</strong> basis from <strong>${escapeHtml(joinDate)}</strong> to <strong>${escapeHtml(lastDate)}</strong>${tenurePart}.`;
+
+            // Paragraph 2: Role & Department
+            const deptPart = dept ? ` in the <strong>${escapeHtml(dept)}</strong> department` : '';
+            document.getElementById('preview-para-2').innerHTML =
+                `At the time of leaving the organization, ${pronouns.sub} held the position of <strong>${escapeHtml(role)}</strong>${deptPart}.`;
+
+            // Paragraph 3: Performance Remarks
+            let remarksRaw = document.getElementById('remarksText').value.trim();
+            if (!remarksRaw) {
+                remarksRaw = REMARK_PRESETS.standard
+                    .replace(/{PronounObj}/g, pronouns.obj)
+                    .replace(/{PronounPosCap}/g, pronouns.posCap);
+            }
+            const remarksProcessed = remarksRaw.replace(/{FirstName}/g, firstName);
+            document.getElementById('preview-para-3').textContent = remarksProcessed;
+
+            // Paragraph 4: Relieving Clause
+            document.getElementById('preview-para-4').innerHTML =
+                `${pronouns.subCap} has been relieved from ${pronouns.obj} duties effective close of business hours on <strong>${escapeHtml(lastDate)}</strong>, and has completed all necessary handover formalities with no pending dues.`;
+
+            // Closing Wish
+            document.getElementById('preview-firstname-closing').textContent = firstName;
+            const closingPara = document.getElementById('preview-firstname-closing').parentElement;
+            closingPara.innerHTML = `We thank <span id="preview-firstname-closing">${escapeHtml(firstName)}</span> for ${pronouns.obj} valuable contributions to the organization and wish ${pronouns.him} every success in all future endeavors.`;
+
+            // 4. Signatory & Stamp
+            const sigName = document.getElementById('sigName').value.trim() || 'Authorized Signatory';
+            const sigRole = document.getElementById('sigRole').value.trim() || 'Human Resources';
+            const showScriptSig = document.getElementById('toggleScriptSig').checked;
+            const showStamp = document.getElementById('toggleStamp').checked;
+
+            document.getElementById('preview-sig-name').textContent = sigName;
+            document.getElementById('preview-sig-role').textContent = sigRole;
+
+            const sigImgEl = document.getElementById('preview-sig-img');
+            const sigScriptEl = document.getElementById('preview-sig-script');
+
+            if (state.sigDataUrl) {
+                sigImgEl.src = state.sigDataUrl;
+                sigImgEl.classList.remove('hidden');
+                sigScriptEl.classList.add('hidden');
+            } else {
+                sigImgEl.classList.add('hidden');
+                if (showScriptSig) {
+                    sigScriptEl.textContent = sigName;
+                    sigScriptEl.classList.remove('hidden');
+                } else {
+                    sigScriptEl.classList.add('hidden');
+                }
+            }
+
+            document.getElementById('preview-stamp-container').style.visibility = showStamp ? 'visible' : 'hidden';
+        }
+
+        // Save Company Letterhead Profile to LocalStorage
+        function saveCompanyProfile() {
+            const profile = {
+                companyName: document.getElementById('companyName').value,
+                companyTagline: document.getElementById('companyTagline').value,
+                companyAddress: document.getElementById('companyAddress').value,
+                companyContact: document.getElementById('companyContact').value,
+                brandColor: document.getElementById('brandColor').value,
+                sigName: document.getElementById('sigName').value,
+                sigRole: document.getElementById('sigRole').value
+            };
+            localStorage.setItem('hr_exp_company_profile', JSON.stringify(profile));
+            showToast('Company letterhead profile saved locally');
+        }
+
+        // Load Company Letterhead Profile from LocalStorage
+        function loadCompanyProfile(notify = true) {
+            const raw = localStorage.getItem('hr_exp_company_profile');
+            if (!raw) {
+                if (notify) showToast('No saved company profile found');
+                return;
+            }
+            try {
+                const profile = JSON.parse(raw);
+                document.getElementById('companyName').value = profile.companyName || '';
+                document.getElementById('companyTagline').value = profile.companyTagline || '';
+                document.getElementById('companyAddress').value = profile.companyAddress || '';
+                document.getElementById('companyContact').value = profile.companyContact || '';
+                if (profile.brandColor) updateBrandColor(profile.brandColor);
+                document.getElementById('sigName').value = profile.sigName || '';
+                document.getElementById('sigRole').value = profile.sigRole || '';
+                updatePreview();
+                if (notify) showToast('Company letterhead profile loaded');
+            } catch (e) {
+                console.error('Error loading profile', e);
+            }
+        }
+
+        // Populate Sample Employee Fields Only
+        function fillEmployeeSampleOnly() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('refNumber').value = 'HR/EXP/2026/084';
+            document.getElementById('issueDate').value = today;
+            document.getElementById('empTitle').value = 'Mr.';
+            document.getElementById('empName').value = 'Aarav Sharma';
+            document.getElementById('empId').value = 'EMP-1048';
+            document.getElementById('empType').value = 'Full-Time';
+            document.getElementById('empRole').value = 'Senior Product Designer';
+            document.getElementById('empDept').value = 'Product & Design';
+            document.getElementById('joinDate').value = '2024-08-01';
+            document.getElementById('lastDate').value = today;
+            applyPreset('standard');
+        }
+
+        // Populate Full Sample Data
+        function fillSampleData() {
+            document.getElementById('companyName').value = 'Acme Global Technologies Pvt. Ltd.';
+            document.getElementById('companyTagline').value = 'Innovating Enterprise Cloud Solutions | ISO 27001 Certified';
+            document.getElementById('companyAddress').value = 'Tower B, 8th Floor, Cyber City, Bengaluru - 560100';
+            document.getElementById('companyContact').value = 'hr@acmeglobal.com | www.acmeglobal.com | +91 80 4123 4567';
+            updateBrandColor('#1e3a8a');
+
+            document.getElementById('sigName').value = 'Priya Nair';
+            document.getElementById('sigRole').value = 'Head of Human Resources';
+
+            fillEmployeeSampleOnly();
+            showToast('Sample experience letter populated');
+        }
+
+        // Modal Toggle for Reset Confirmation
+        function confirmResetModal(show) {
+            const modal = document.getElementById('reset-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // Reset All Form Fields
+        function resetAllFields() {
+            const textInputs = [
+                'companyName', 'companyTagline', 'companyAddress', 'companyContact',
+                'refNumber', 'empName', 'empId', 'empRole', 'empDept',
+                'joinDate', 'lastDate', 'remarksText', 'sigName', 'sigRole'
+            ];
+            textInputs.forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            removeImage('logo');
+            removeImage('sig');
+            confirmResetModal(false);
+            updatePreview();
+            showToast('All fields cleared');
+        }
+
+        // Copy Formatted Plain Text to Clipboard (iFrame-safe execCommand fallback)
+        function copyLetterText() {
+            const sheet = document.getElementById('a4-sheet');
+            const lines = [
+                document.getElementById('preview-company-name').textContent.trim(),
+                document.getElementById('preview-company-tagline').textContent.trim(),
+                document.getElementById('preview-company-address').textContent.trim(),
+                document.getElementById('preview-company-contact').textContent.trim(),
+                '------------------------------------------------------------',
+                `Ref No: ${document.getElementById('preview-ref').textContent.trim()}`,
+                `Date: ${document.getElementById('preview-issue-date').textContent.trim()}`,
+                '',
+                'TO WHOMSOEVER IT MAY CONCERN',
+                'EXPERIENCE & RELIEVING CERTIFICATE',
+                '',
+                document.getElementById('preview-para-1').textContent.trim(),
+                '',
+                document.getElementById('preview-para-2').textContent.trim(),
+                '',
+                document.getElementById('preview-para-3').textContent.trim(),
+                '',
+                document.getElementById('preview-para-4').textContent.trim(),
+                '',
+                document.getElementById('preview-firstname-closing').parentElement.textContent.trim(),
+                '',
+                `For ${document.getElementById('preview-footer-company').textContent.trim()},`,
+                '',
+                document.getElementById('preview-sig-name').textContent.trim(),
+                document.getElementById('preview-sig-role').textContent.trim()
+            ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''));
+
+            const plainText = lines.join('\n');
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = plainText;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.opacity = '0';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Experience letter text copied to clipboard');
+            } catch (err) {
+                showToast('Unable to copy text');
+            }
+            document.body.removeChild(tempTextarea);
+        }
+    </script>
+</body>
+</html>
