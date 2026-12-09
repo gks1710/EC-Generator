@@ -682,17 +682,37 @@
 
         // Initialize Default Dates & Load Saved Company Profile if available
         window.addEventListener('DOMContentLoaded', () => {
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('issueDate').value = today;
+            try {
+                const today = new Date().toISOString().split('T')[0];
+                const issueDateEl = document.getElementById('issueDate');
+                if (issueDateEl) issueDateEl.value = today;
 
-            // Check if company profile is saved in localStorage
-            const savedProfile = localStorage.getItem('hr_exp_company_profile');
-            if (savedProfile) {
-                loadCompanyProfile(false);
-                // Populate sample employee with saved company details
-                fillEmployeeSampleOnly();
-            } else {
-                fillSampleData();
+                // Bind reliable real-time event delegation across the entire editor panel
+                const editorPanel = document.getElementById('editor-panel');
+                if (editorPanel) {
+                    const syncHandler = (e) => {
+                        if (e.target && e.target.id === 'brandColor') {
+                            updateBrandColor(e.target.value);
+                        }
+                        updatePreview();
+                    };
+                    editorPanel.addEventListener('input', syncHandler);
+                    editorPanel.addEventListener('change', syncHandler);
+                    editorPanel.addEventListener('keyup', syncHandler);
+                }
+
+                // Check if company profile is saved in localStorage
+                const savedProfile = localStorage.getItem('hr_exp_company_profile');
+                if (savedProfile) {
+                    loadCompanyProfile(false);
+                    fillEmployeeSampleOnly();
+                } else {
+                    fillSampleData();
+                }
+                updatePreview();
+            } catch (err) {
+                console.error('Initialization error:', err);
+                updatePreview();
             }
         });
 
@@ -874,49 +894,364 @@
 
         // Master Live Preview Synchronization Function
         function updatePreview() {
-            // 0. Include Digital Letterhead vs Blank Pre-Printed Paper Mode
-            const includeLetterhead = document.getElementById('toggleLetterhead').checked;
-            const blankTopMargin = Math.max(10, Math.min(90, Number(document.getElementById('blankTopMargin').value) || 38));
+            try {
+                // 0. Include Digital Letterhead vs Blank Pre-Printed Paper Mode
+                const toggleLetterheadEl = document.getElementById('toggleLetterhead');
+                const includeLetterhead = toggleLetterheadEl ? toggleLetterheadEl.checked : true;
+                const blankTopMarginEl = document.getElementById('blankTopMargin');
+                const blankTopMargin = Math.max(10, Math.min(90, Number(blankTopMarginEl ? blankTopMarginEl.value : 38) || 38));
 
-            const letterheadHeader = document.getElementById('preview-letterhead-header');
-            const letterheadFooter = document.getElementById('preview-letterhead-footer');
-            const blankSpacer = document.getElementById('preview-blank-header-spacer');
-            const inputsContainer = document.getElementById('letterheadInputsContainer');
-            const modeBadge = document.getElementById('letterheadModeBadge');
-            const blankSpacingRow = document.getElementById('letterheadBlankSpacingRow');
+                const letterheadHeader = document.getElementById('preview-letterhead-header');
+                const letterheadFooter = document.getElementById('preview-letterhead-footer');
+                const blankSpacer = document.getElementById('preview-blank-header-spacer');
+                const inputsContainer = document.getElementById('letterheadInputsContainer');
+                const modeBadge = document.getElementById('letterheadModeBadge');
+                const blankSpacingRow = document.getElementById('letterheadBlankSpacingRow');
 
-            if (includeLetterhead) {
-                letterheadHeader.classList.remove('hidden');
-                letterheadFooter.classList.remove('hidden');
-                blankSpacer.classList.add('hidden');
-                blankSpacingRow.classList.add('hidden');
-                inputsContainer.classList.remove('opacity-65');
-                modeBadge.textContent = 'Header & Footer Shown';
-                modeBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
-            } else {
-                letterheadHeader.classList.add('hidden');
-                letterheadFooter.classList.add('hidden');
-                blankSpacer.classList.remove('hidden');
-                blankSpacer.style.height = `${blankTopMargin}mm`;
-                blankSpacer.innerHTML = `<span class="no-print">Pre-Printed Company Letterhead Area (${blankTopMargin}mm Blank Clearance)</span>`;
-                blankSpacingRow.classList.remove('hidden');
-                inputsContainer.classList.add('opacity-65');
-                modeBadge.textContent = 'Blank Letterhead Mode';
-                modeBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-700';
+                if (includeLetterhead) {
+                    if (letterheadHeader) letterheadHeader.classList.remove('hidden');
+                    if (letterheadFooter) letterheadFooter.classList.remove('hidden');
+                    if (blankSpacer) blankSpacer.classList.add('hidden');
+                    if (blankSpacingRow) blankSpacingRow.classList.add('hidden');
+                    if (inputsContainer) inputsContainer.classList.remove('opacity-65');
+                    if (modeBadge) {
+                        modeBadge.textContent = 'Header & Footer Shown';
+                        modeBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
+                    }
+                } else {
+                    if (letterheadHeader) letterheadHeader.classList.add('hidden');
+                    if (letterheadFooter) letterheadFooter.classList.add('hidden');
+                    if (blankSpacer) {
+                        blankSpacer.classList.remove('hidden');
+                        blankSpacer.style.height = `${blankTopMargin}mm`;
+                        blankSpacer.innerHTML = `<span class="no-print">Pre-Printed Company Letterhead Area (${blankTopMargin}mm Blank Clearance)</span>`;
+                    }
+                    if (blankSpacingRow) blankSpacingRow.classList.remove('hidden');
+                    if (inputsContainer) inputsContainer.classList.add('opacity-65');
+                    if (modeBadge) {
+                        modeBadge.textContent = 'Blank Letterhead Mode';
+                        modeBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-700';
+                    }
+                }
+
+                // 1. Company Details
+                const rawCompanyName = (document.getElementById('companyName')?.value || '').trim();
+                const companyName = rawCompanyName || 'ACME GLOBAL TECHNOLOGIES PVT. LTD.';
+                const companyTagline = (document.getElementById('companyTagline')?.value || '').trim();
+                const companyAddress = (document.getElementById('companyAddress')?.value || '').trim();
+                const companyContact = (document.getElementById('companyContact')?.value || '').trim();
+
+                const previewCompanyName = document.getElementById('preview-company-name');
+                const previewCompanyTagline = document.getElementById('preview-company-tagline');
+                const previewCompanyAddress = document.getElementById('preview-company-address');
+                const previewCompanyContact = document.getElementById('preview-company-contact');
+                const previewFooterCompany = document.getElementById('preview-footer-company');
+                const watermarkText = document.getElementById('watermark-text');
+                const stampCompanyArc = document.getElementById('stamp-company-arc');
+
+                if (previewCompanyName) previewCompanyName.textContent = companyName;
+                if (previewCompanyTagline) {
+                    previewCompanyTagline.textContent = companyTagline;
+                    previewCompanyTagline.style.display = companyTagline ? 'block' : 'none';
+                }
+                if (previewCompanyAddress) {
+                    previewCompanyAddress.textContent = companyAddress;
+                    previewCompanyAddress.style.display = companyAddress ? 'block' : 'none';
+                }
+                if (previewCompanyContact) {
+                    previewCompanyContact.textContent = companyContact;
+                    previewCompanyContact.style.display = companyContact ? 'block' : 'none';
+                }
+                if (previewFooterCompany) previewFooterCompany.textContent = companyName;
+                if (watermarkText) watermarkText.textContent = companyName.split(' ').slice(0, 2).join(' ') || companyName;
+                if (stampCompanyArc) {
+                    const arcLabel = companyName.toUpperCase().slice(0, 24);
+                    stampCompanyArc.textContent = arcLabel;
+                }
+
+                // Company Logo
+                const previewLogo = document.getElementById('preview-logo');
+                if (previewLogo) {
+                    if (state.logoDataUrl) {
+                        previewLogo.src = state.logoDataUrl;
+                        previewLogo.classList.remove('hidden');
+                    } else {
+                        previewLogo.src = '';
+                        previewLogo.classList.add('hidden');
+                    }
+                }
+
+                // 2. Letter Metadata & Typography
+                const refNum = (document.getElementById('refNumber')?.value || '').trim() || 'HR/EXP/2026/001';
+                const issueDateRaw = document.getElementById('issueDate')?.value || '';
+                const formattedIssueDate = formatReadableDate(issueDateRaw);
+                const fontStyle = document.getElementById('fontStyle')?.value || 'serif';
+                const showWatermark = document.getElementById('toggleWatermark')?.checked ?? true;
+
+                const previewRef = document.getElementById('preview-ref');
+                const previewFooterRef = document.getElementById('preview-footer-ref');
+                const previewIssueDate = document.getElementById('preview-issue-date');
+
+                if (previewRef) previewRef.textContent = refNum;
+                if (previewFooterRef) previewFooterRef.textContent = `Ref: ${refNum}`;
+                if (previewIssueDate) previewIssueDate.textContent = formattedIssueDate;
+
+                const sheet = document.getElementById('a4-sheet');
+                if (sheet) {
+                    sheet.classList.toggle('letter-font-serif', fontStyle === 'serif');
+                    sheet.classList.toggle('letter-font-sans', fontStyle === 'sans');
+                }
+
+                const watermarkEl = document.getElementById('preview-watermark');
+                if (watermarkEl) {
+                    watermarkEl.style.display = (showWatermark && includeLetterhead) ? 'flex' : 'none';
+                }
+
+                // 3. Employee Details & Tenure
+                const title = document.getElementById('empTitle')?.value || 'Mr.';
+                const empNameRaw = (document.getElementById('empName')?.value || '').trim();
+                const empName = empNameRaw || 'Employee Name';
+                const firstName = empNameRaw ? empNameRaw.split(/\s+/)[0] : 'the employee';
+                const empId = (document.getElementById('empId')?.value || '').trim();
+                const empType = document.getElementById('empType')?.value || 'Full-Time';
+                const empRole = (document.getElementById('empRole')?.value || '').trim() || 'Designation';
+                const empDept = (document.getElementById('empDept')?.value || '').trim();
+                const joinDateRaw = document.getElementById('joinDate')?.value || '';
+                const lastDateRaw = document.getElementById('lastDate')?.value || '';
+
+                const formattedJoinDate = formatReadableDate(joinDateRaw);
+                const formattedLastDate = formatReadableDate(lastDateRaw);
+                const tenureStr = calculateTenure(joinDateRaw, lastDateRaw);
+                const p = getPronouns(title);
+
+                const idClause = empId ? ` (Employee ID: <strong>${escapeHtml(empId)}</strong>)` : '';
+                const tenureClause = tenureStr ? ` (a total tenure of <strong>${escapeHtml(tenureStr)}</strong>)` : '';
+                const deptClause = empDept ? ` in the <strong>${escapeHtml(empDept)}</strong> department` : '';
+
+                const para1 = document.getElementById('preview-para-1');
+                if (para1) {
+                    para1.innerHTML = `This is to certify that <strong>${escapeHtml(title)} ${escapeHtml(empName)}</strong>${idClause} was employed with <strong>${escapeHtml(companyName)}</strong> on a <strong>${escapeHtml(empType)}</strong> basis from <strong>${escapeHtml(formattedJoinDate)}</strong> to <strong>${escapeHtml(formattedLastDate)}</strong>${tenureClause}.`;
+                }
+
+                const para2 = document.getElementById('preview-para-2');
+                if (para2) {
+                    para2.innerHTML = `At the time of leaving the organization, ${p.sub} held the position of <strong>${escapeHtml(empRole)}</strong>${deptClause}.`;
+                }
+
+                // 4. Custom Remarks Paragraph
+                const rawRemarks = (document.getElementById('remarksText')?.value || '').trim();
+                const resolvedRemarks = (rawRemarks || REMARK_PRESETS.standard)
+                    .replace(/{FirstName}/gi, firstName)
+                    .replace(/{PronounSub}/g, p.sub)
+                    .replace(/{PronounSubCap}/g, p.subCap)
+                    .replace(/{PronounObj}/g, p.obj)
+                    .replace(/{PronounPosCap}/g, p.posCap);
+
+                const para3 = document.getElementById('preview-para-3');
+                if (para3) {
+                    para3.textContent = resolvedRemarks;
+                }
+
+                const para4 = document.getElementById('preview-para-4');
+                if (para4) {
+                    para4.innerHTML = `${p.subCap} has been relieved from ${p.obj} duties effective close of business hours on <strong>${escapeHtml(formattedLastDate)}</strong>, and has completed all necessary handover formalities with no pending dues.`;
+                }
+
+                const closingFirstName = document.getElementById('preview-firstname-closing');
+                if (closingFirstName && closingFirstName.parentElement) {
+                    closingFirstName.parentElement.innerHTML = `We thank <span id="preview-firstname-closing">${escapeHtml(firstName)}</span> for ${p.obj} valuable contributions to the organization and wish ${p.him} every success in all future endeavors.`;
+                }
+
+                // 5. Authorized Signatory & Official Seal
+                const sigName = (document.getElementById('sigName')?.value || '').trim() || 'Authorized Signatory';
+                const sigRole = (document.getElementById('sigRole')?.value || '').trim() || 'Human Resources';
+                const showScriptSig = document.getElementById('toggleScriptSig')?.checked ?? true;
+                const showStamp = document.getElementById('toggleStamp')?.checked ?? true;
+
+                const previewSigName = document.getElementById('preview-sig-name');
+                const previewSigRole = document.getElementById('preview-sig-role');
+                const previewSigImg = document.getElementById('preview-sig-img');
+                const previewSigScript = document.getElementById('preview-sig-script');
+                const previewStampContainer = document.getElementById('preview-stamp-container');
+
+                if (previewSigName) previewSigName.textContent = sigName;
+                if (previewSigRole) previewSigRole.textContent = sigRole;
+
+                if (previewSigImg && previewSigScript) {
+                    if (state.sigDataUrl) {
+                        previewSigImg.src = state.sigDataUrl;
+                        previewSigImg.classList.remove('hidden');
+                        previewSigScript.classList.add('hidden');
+                    } else if (showScriptSig) {
+                        previewSigImg.classList.add('hidden');
+                        previewSigScript.classList.remove('hidden');
+                        previewSigScript.textContent = sigName;
+                    } else {
+                        previewSigImg.classList.add('hidden');
+                        previewSigScript.classList.add('hidden');
+                    }
+                }
+
+                if (previewStampContainer) {
+                    previewStampContainer.style.visibility = showStamp ? 'visible' : 'hidden';
+                }
+            } catch (error) {
+                console.error('Error updating live preview:', error);
             }
+        }
 
-            // 1. Company Details
-            const companyName = document.getElementById('companyName').value.trim() || 'COMPANY NAME';
-// ... existing code ... -->
-            const sheet = document.getElementById('a4-sheet');
-            sheet.classList.toggle('letter-font-serif', fontStyle === 'serif');
-            sheet.classList.toggle('letter-font-sans', fontStyle === 'sans');
+        // Fill Employee Sample Data Only (Preserves Saved Company Profile)
+        function fillEmployeeSampleOnly() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('refNumber').value = 'HR/EXP/2026/042';
+            document.getElementById('issueDate').value = today;
+            document.getElementById('empTitle').value = 'Mr.';
+            document.getElementById('empName').value = 'Aarav Sharma';
+            document.getElementById('empId').value = 'EMP-1048';
+            document.getElementById('empType').value = 'Full-Time';
+            document.getElementById('empRole').value = 'Senior Product Designer';
+            document.getElementById('empDept').value = 'Product & Design';
+            document.getElementById('joinDate').value = '2024-08-01';
+            document.getElementById('lastDate').value = today;
+            applyPreset('standard');
+            updatePreview();
+        }
 
-            document.getElementById('preview-watermark').style.display = (showWatermark && includeLetterhead) ? 'flex' : 'none';
+        // Populate Full Sample Data (Company + Employee)
+        function fillSampleData() {
+            document.getElementById('companyName').value = 'Acme Global Technologies Pvt. Ltd.';
+            document.getElementById('companyTagline').value = 'Innovating Enterprise Cloud Solutions | CIN: U72900KA2018PTC114209';
+            document.getElementById('companyAddress').value = 'Tower B, 8th Floor, Cyber City, Bengaluru - 560100';
+            document.getElementById('companyContact').value = 'hr@acmeglobal.com | www.acmeglobal.com | +91 80 4123 4567';
+            document.getElementById('sigName').value = 'Priya Nair';
+            document.getElementById('sigRole').value = 'Head of Human Resources';
+            updateBrandColor('#1e3a8a');
+            fillEmployeeSampleOnly();
+            showToast('Sample experience letter loaded');
+        }
 
-            // 3. Employee Details & Tenure
-            const title = document.getElementById('empTitle').value;
-// ... existing code ... -->
+        // Save Company Profile to localStorage
+        function saveCompanyProfile() {
+            try {
+                const profile = {
+                    companyName: document.getElementById('companyName').value,
+                    companyTagline: document.getElementById('companyTagline').value,
+                    companyAddress: document.getElementById('companyAddress').value,
+                    companyContact: document.getElementById('companyContact').value,
+                    brandColor: document.getElementById('brandColor').value,
+                    sigName: document.getElementById('sigName').value,
+                    sigRole: document.getElementById('sigRole').value,
+                    includeLetterhead: document.getElementById('toggleLetterhead').checked,
+                    blankTopMargin: document.getElementById('blankTopMargin').value
+                };
+                localStorage.setItem('hr_exp_company_profile', JSON.stringify(profile));
+                showToast('Company letterhead profile saved');
+            } catch (e) {
+                showToast('Could not save profile in browser storage');
+            }
+        }
+
+        // Load Company Profile from localStorage
+        function loadCompanyProfile(notify = true) {
+            try {
+                const raw = localStorage.getItem('hr_exp_company_profile');
+                if (!raw) {
+                    if (notify) showToast('No saved company profile found');
+                    return;
+                }
+                const profile = JSON.parse(raw);
+                if (profile.companyName !== undefined) document.getElementById('companyName').value = profile.companyName;
+                if (profile.companyTagline !== undefined) document.getElementById('companyTagline').value = profile.companyTagline;
+                if (profile.companyAddress !== undefined) document.getElementById('companyAddress').value = profile.companyAddress;
+                if (profile.companyContact !== undefined) document.getElementById('companyContact').value = profile.companyContact;
+                if (profile.brandColor) updateBrandColor(profile.brandColor);
+                if (profile.sigName !== undefined) document.getElementById('sigName').value = profile.sigName;
+                if (profile.sigRole !== undefined) document.getElementById('sigRole').value = profile.sigRole;
+                if (profile.includeLetterhead !== undefined) document.getElementById('toggleLetterhead').checked = profile.includeLetterhead;
+                if (profile.blankTopMargin !== undefined) document.getElementById('blankTopMargin').value = profile.blankTopMargin;
+
+                updatePreview();
+                if (notify) showToast('Company letterhead profile loaded');
+            } catch (e) {
+                if (notify) showToast('Error loading saved profile');
+            }
+        }
+
+        // Open / Close Custom Reset Confirmation Modal
+        function confirmResetModal(show) {
+            const modal = document.getElementById('reset-modal');
+            if (!modal) return;
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // Clear All Form Fields
+        function resetAllFields() {
+            const textIds = [
+                'companyName', 'companyTagline', 'companyAddress', 'companyContact',
+                'refNumber', 'empName', 'empId', 'empRole', 'empDept',
+                'remarksText', 'sigName', 'sigRole'
+            ];
+            textIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+
+            document.getElementById('joinDate').value = '';
+            document.getElementById('lastDate').value = '';
+            document.getElementById('issueDate').value = new Date().toISOString().split('T')[0];
+            removeImage('logo');
+            removeImage('sig');
+            confirmResetModal(false);
+            updatePreview();
+            showToast('All fields cleared');
+        }
+
+        // Copy Plain Text Version of Experience Letter to Clipboard
+        function copyLetterText() {
+            const companyName = document.getElementById('preview-company-name')?.textContent.trim() || '';
+            const refNo = document.getElementById('preview-ref')?.textContent.trim() || '';
+            const issueDate = document.getElementById('preview-issue-date')?.textContent.trim() || '';
+            const p1 = document.getElementById('preview-para-1')?.textContent.trim() || '';
+            const p2 = document.getElementById('preview-para-2')?.textContent.trim() || '';
+            const p3 = document.getElementById('preview-para-3')?.textContent.trim() || '';
+            const p4 = document.getElementById('preview-para-4')?.textContent.trim() || '';
+            const p5 = document.getElementById('preview-firstname-closing')?.parentElement?.textContent.trim() || '';
+            const sigName = document.getElementById('preview-sig-name')?.textContent.trim() || '';
+            const sigRole = document.getElementById('preview-sig-role')?.textContent.trim() || '';
+
+            const plainText = [
+                companyName,
+                `Ref No: ${refNo} | Date: ${issueDate}`,
+                '',
+                'TO WHOMSOEVER IT MAY CONCERN',
+                'EXPERIENCE & RELIEVING CERTIFICATE',
+                '',
+                p1,
+                '',
+                p2,
+                '',
+                p3,
+                '',
+                p4,
+                '',
+                p5,
+                '',
+                `For ${companyName},`,
+                '',
+                sigName,
+                sigRole
+            ].join('\n');
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = plainText;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.opacity = '0';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
             try {
                 document.execCommand('copy');
                 showToast('Experience letter text copied to clipboard');
